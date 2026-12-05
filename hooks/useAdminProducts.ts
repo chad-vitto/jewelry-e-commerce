@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { Product, Order, AdminOrder, Inquiry } from '@/types';
 import { MOCK_PRODUCTS, MOCK_ADMIN_ORDERS } from '@/mock';
 import { useAuthStore } from '@/store';
+import { dispatchCatalogNotificationSource } from '@/services/catalogNotificationService';
 
 // Admin Products Hook
 interface UseAdminProductsReturn {
@@ -87,6 +88,7 @@ export function useAdminProducts(): UseAdminProductsReturn {
         return { error: insertError.message, data: null };
       }
 
+      await dispatchCatalogNotificationSource('product', data.id);
       await fetchProducts();
       return { error: null, data: data as Product };
     } catch {
@@ -106,6 +108,7 @@ export function useAdminProducts(): UseAdminProductsReturn {
         return { error: updateError.message };
       }
 
+      await dispatchCatalogNotificationSource('product', id);
       await fetchProducts();
       return { error: null };
     } catch {

@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store';
+import { dispatchCatalogNotificationSource } from '@/services/catalogNotificationService';
 
 export type PromotionDiscountType = 'percentage' | 'fixed';
 
@@ -110,6 +111,7 @@ export function useAdminPromotions(): UseAdminPromotionsReturn {
                 };
             }
 
+            await dispatchCatalogNotificationSource('promotion', data.id);
             await fetchPromotions();
 
             return {
@@ -141,6 +143,7 @@ export function useAdminPromotions(): UseAdminPromotionsReturn {
                 return { error: updateError.message };
             }
 
+            await dispatchCatalogNotificationSource('promotion', id);
             await fetchPromotions();
 
             return { error: null };
