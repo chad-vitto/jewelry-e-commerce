@@ -1,0 +1,8 @@
+-- Add payment_reference column to orders table
+ALTER TABLE orders
+ADD COLUMN payment_reference text;
+
+-- Update order_status CHECK constraint to include 'refunded'
+ALTER TABLE orders
+DROP CONSTRAINT orders_order_status_check,
+ADD CONSTRAINT orders_order_status_check CHECK (order_status IN ('pending','confirmed','processing','shipped','delivered','cancelled','refunded'));

@@ -19,8 +19,8 @@ export function SearchBar({
   onBlur,
 }: SearchBarProps) {
 
-  const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const { colors, isDark } = useTheme();
+  const styles = createStyles(colors, isDark);
 
   return (
     <View style={styles.container}>
@@ -45,14 +45,14 @@ export function SearchBar({
   );
 }
 
-const createStyles = (colors: AppColors) => StyleSheet.create({
+const createStyles = (colors: AppColors, isDark: boolean) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: isDark ? '#1C1A18' : colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
+    borderColor: isDark ? '#3A3328' : colors.border.DEFAULT,
     paddingHorizontal: 14,
     height: 48,
   },

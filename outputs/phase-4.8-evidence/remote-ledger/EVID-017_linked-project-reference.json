@@ -1,0 +1,10 @@
+{
+  "evidence_id": "EVID-017",
+  "captured_at_utc": "2026-11-06T15:02:41.743Z",
+  "linked_project_reference": "vgqlqzjpwnckwvpubrvb",
+  "source_file": "supabase\\.temp\\project-ref",
+  "source_file_sha256": "DDC30D8FA78C9ABE965CE5FC24CCAA6CE5351BFCA3FAFD20F0AFA2565D685A47",
+  "cli_query_mode": "--linked",
+  "config_project_id": "Jewelry-e-Commerce",
+  "note": "config.toml project_id is a local project slug, not a remote project reference; no direct equality is expected. No credentials were read."
+}

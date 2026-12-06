@@ -2,6 +2,7 @@ import { ContactInfo, Order, OrderItem, ShippingAddressForm } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store';
 import { useState } from 'react';
+import { saveShippingAddress } from '@/services/addressServices';
 
 interface CreateOrderInput {
   items: OrderItem[];
@@ -32,46 +33,52 @@ export function useOrderCreation(): UseOrderCreationReturn {
     setError(null);
 
     try {
-      const orderData = {
-        customer_id: user?.id || null,
-        items: input.items,
-        subtotal_php: input.subtotal_php,
-        discount_amount_php: input.discount_amount_php,
-        promotion_id: input.promotion_id,
-        promotion_title: input.promotion_title,
-        shipping_fee_php: input.shipping_fee_php,
-        total_amount_php:
-          input.subtotal_php -
-          input.discount_amount_php +
-          input.shipping_fee_php,
-        payment_method: input.payment_method,
-        payment_status: 'pending' as const,
-        order_status: 'pending' as const,
-        shipping_address: input.shipping_address,
-        contact_info: input.contact_info,
-        notes: input.notes || null,
-        tracking_number: null,
-      };
-
-      const { data, error: insertError } = await supabase
-        .from('orders')
-        .insert(orderData)
-        .select()
-        .single();
-
-      if (insertError) {
-        setError(insertError.message);
-        setIsCreating(false);
-        return { error: insertError.message };
+      if (!user) throw new Error('You must be signed in to create an order');
+      if (input.items.some((item) => !item.product_id)) {
+        throw new Error('Every order item must reference a product');
       }
 
-      setIsCreating(false);
+      const address = await saveShippingAddress(
+        user.id,
+        input.shipping_address,
+        null,
+        'Home',
+        false,
+      );
+
+      const { data: orderId, error: createError } = await supabase.rpc(
+        'create_order',
+        {
+          p_items: input.items.map((item) => ({
+            product_id: item.product_id,
+            quantity: item.quantity,
+            size: item.size,
+          })),
+          p_shipping_address_id: address.id,
+          p_payment_method: input.payment_method === 'paymaya' ? 'maya' : input.payment_method,
+          p_promotion_id: input.promotion_id,
+          p_notes: input.notes || input.contact_info.notes || null,
+        },
+      );
+
+      if (createError) throw createError;
+      if (!orderId) throw new Error('Order creation returned no order ID');
+
+      const { data, error: fetchError } = await supabase
+        .from('orders')
+        .select('*')
+        .eq('id', orderId)
+        .single();
+
+      if (fetchError) throw fetchError;
+
       return { error: null, data: data as Order };
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create order';
       setError(errorMessage);
-      setIsCreating(false);
       return { error: errorMessage };
+    } finally {
+      setIsCreating(false);
     }
   };
 

@@ -34,7 +34,7 @@ export default function AdminUsersScreen() {
 
   const [isUpdating, setIsUpdating] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const { user } = useAuthStore();
+  const { user: signedInUser } = useAuthStore();
 
   useEffect(() => {
     fetchUsers();
@@ -45,13 +45,18 @@ export default function AdminUsersScreen() {
     fetchUsers().finally(() => setRefreshing(false));
   }, [fetchUsers]);
   
-  if (user?.role !== 'admin') {
+  if (signedInUser?.role !== 'admin') {
     return ( 
       <AccessDenied />
     );
   }
 
   const handleRoleChange = (userId: string, newRole: UserRole) => {
+    if (userId === signedInUser?.id) {
+      Alert.alert('Role change unavailable', 'You cannot change your own role.');
+      return;
+    }
+
     Alert.alert(
       'Change User Role',
       `Are you sure you want to change this user's role to "${newRole}"?`,
@@ -173,7 +178,7 @@ export default function AdminUsersScreen() {
                         user.role === 'customer' && styles.roleButtonActive,
                       ]}
                       onPress={() => handleRoleChange(user.id, 'customer')}
-                      disabled={isUpdating}
+                      disabled={isUpdating || user.id === signedInUser?.id}
                     >
                       <Text
                         style={[
@@ -191,7 +196,7 @@ export default function AdminUsersScreen() {
                         user.role === 'staff' && styles.roleButtonActive,
                       ]}
                       onPress={() => handleRoleChange(user.id, 'staff')}
-                      disabled={isUpdating}
+                      disabled={isUpdating || user.id === signedInUser?.id}
                     >
                       <Text
                         style={[
@@ -209,7 +214,7 @@ export default function AdminUsersScreen() {
                         user.role === 'admin' && styles.roleButtonActive,
                       ]}
                       onPress={() => handleRoleChange(user.id, 'admin')}
-                      disabled={isUpdating}
+                      disabled={isUpdating || user.id === signedInUser?.id}
                     >
                       <Text
                         style={[

@@ -1,0 +1,18 @@
+{
+  "evidence_id": "EVID-014",
+  "captured_at_utc": "2026-11-06T14:59:10.441Z",
+  "comparison": "Compare sanitized Local History final snapshot with four strings stored in remote ledger row; line endings and whitespace normalized, statement separators represented as semicolons.",
+  "local_snapshot_sha256": "9C312201F5985295F1F33A8ED3CD8753BFE52961337163EF67A66C58494415EB",
+  "ledger_row_artifact": "outputs/phase-4.8-evidence/remote-ledger/EVID-004_target-migration-ledger-row.json",
+  "ledger_statements_count": 4,
+  "normalized_text_matches": true,
+  "git_commit_timestamps": {
+    "eb2f1e1": "eb2f1e15c41d1477f1a98649b333b550a648d97c 2026-06-30T15:43:10+09:00",
+    "commit_87ee522": "87ee5229bb85d1678f13ac5cab15d4c992227abb 2026-08-06T16:47:47+09:00",
+    "base_file_history": [
+      "87ee5229bb85d1678f13ac5cab15d4c992227abb 2026-08-06T16:47:47+09:00",
+      "eb2f1e15c41d1477f1a98649b333b550a648d97c 2026-06-30T15:43:10+09:00"
+    ]
+  },
+  "interpretation": "Content/source association corroboration only; not an execution receipt."
+}

@@ -1,0 +1,21 @@
+-- APPLIED PRODUCTION SCHEDULER RECORD — 2026-12-05 UTC.
+-- Target: production project vgqlqzjpwnckwvpubrvb.
+-- pg_cron 1.6.4 is installed in pg_catalog; pg_net 0.20.4 is installed in
+-- extensions. Vault secret names and required permissions were verified
+-- without selecting secret values.
+--
+-- Approved and created as job ID 1, running as postgres:
+--   job name: production-catalog-notification-outbox
+--   cadence:  */5 * * * *
+--   command: SELECT public.run_catalog_notification_schedule();
+--
+-- The job name was confirmed unused before creation. Do not rerun the schedule
+-- statement to create a duplicate. Read-only verification:
+--
+-- SELECT jobid, jobname, schedule, command, active, username
+-- FROM cron.job
+-- WHERE jobname = 'production-catalog-notification-outbox';
+--
+-- First run succeeded at 2026-12-05 11:40:00 UTC. The pg_net request returned
+-- HTTP 200; worker response was claimed=0, completed=0, retried=0. No outbox
+-- events existed, so no notification was sent.

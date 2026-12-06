@@ -1,0 +1,32 @@
+{
+  "evidence_id": "EVID-016",
+  "captured_at_utc": "2026-11-06T15:00:29.392Z",
+  "sources": [
+    {
+      "path": "outputs\\phase-4.7-final-migration-reconciliation-decision.md",
+      "exists": true,
+      "size_bytes": 20469,
+      "sha256": "40069D15ED06EF7218004100B11D28A36EC422BCB50AA50582D75F8509B53B03"
+    },
+    {
+      "path": "docs\\SUPABASE_MIGRATIONS.md",
+      "exists": true,
+      "size_bytes": 14284,
+      "sha256": "990FF201D0719ADD38E389B5B26B13392CB02A069149C0845D697D5A1165DBAA"
+    },
+    {
+      "path": "outputs\\phase-4.5-migration-20260718000000-provenance-investigation.md",
+      "exists": true,
+      "size_bytes": 17072,
+      "sha256": "338E2381B024DBC15547D0AE91F890C5228CB3E142EFE725882B33704715DEB7"
+    }
+  ],
+  "prior_findings": [
+    "Phase 4.7 recommends leaving 20260718000000 untouched; no repair or replay; production push and deployment are NO-GO.",
+    "Phase 4.7 reports current catalog match for target objects and identifies a second order_status index.",
+    "Phase 4.7 says local-only migration 20260806000300 has columns present but intended RPC absent and live verify_payment_proof behavior differs; this was not freshly rechecked in Phase 4.8.",
+    "Phase 4.7 identifies profile source restoration and notification migrations as unresolved/local-only.",
+    "Phase 4.5 classifies migration source authentic from remote ledger plus matching Local History; execution and causal attribution remain unproven."
+  ],
+  "limitations": "This evidence points to prior reports and hashes; it does not refresh their database observations or prove execution."
+}

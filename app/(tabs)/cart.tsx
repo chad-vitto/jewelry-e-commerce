@@ -386,6 +386,16 @@ const CartItemCard = React.memo(function CartItemCard({
                         : ''}
                       {size ? ` • Size ${size}` : ''}
                     </Text>
+
+                    {!!product.description && (
+                      <Text
+                        style={styles.itemDescription}
+                        numberOfLines={2}
+                      >
+                        {product.description}
+                      </Text>
+                    )}
+
                   </View>
                 </View>
 
@@ -516,14 +526,23 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
   itemName: {
     fontFamily: 'CormorantGaramond_600SemiBold',
-    fontSize: 16,
+    fontSize: 18,
     color: colors.text.primary,
-    marginBottom: 2,
+    marginBottom: 4,
+    lineHeight: 22,
   },
   itemPurity: {
     fontFamily: 'Inter_500Medium',
     fontSize: 12,
+    lineHeight: 17,
     color: colors.gold.DEFAULT,
+  },
+  itemDescription: {
+    marginTop: 3,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 11,
+    lineHeight: 16,
+    color: colors.text.secondary,
   },
   imageWrapper: {
     borderRadius: 12,

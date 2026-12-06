@@ -1,6 +1,7 @@
 // services/orderFulfillmentService.ts
 import { supabase } from '@/lib/supabase';
 import type { Order } from '@/types';
+import { sendOrderLifecyclePush } from '@/services/orderNotificationService';
 
 /**
  * Start Processing
@@ -8,43 +9,14 @@ import type { Order } from '@/types';
  * - Sets processing_started_at timestamp
  */
 export async function startProcessing(orderId: string): Promise<Order | null> {
-  const now = new Date().toISOString();
-
   const { data, error } = await supabase
-    .from('orders')
-    .update({
-      order_status: 'processing',
-      processing_at: now,
-      updated_at: now,
-    })
-    .eq('id', orderId)
-    .select()
+    .rpc('start_order_processing', { p_order_id: orderId })
     .single();
 
   if (error) throw error;
 
   const order = data as Order;
-
-  const { error: notificationError } =
-    await supabase.functions.invoke(
-      'send-push-notification',
-      {
-        body: {
-          user_id: order.customer_id,
-          notification_type: 'order_updates',
-          title: 'Order Update ✨',
-          body: 'Your order is now being processed.',
-        },
-      },
-    );
-
-  if (notificationError) {
-    console.warn(
-      'Failed to send order update notification:',
-      notificationError,
-    );
-  }
-
+  await sendOrderLifecyclePush(order.id, 'fulfillment_started');
   return order;
 }
 
@@ -57,23 +29,20 @@ export async function shipOrder(
   orderId: string,
   params: { trackingNumber?: string | null; shippingCarrier?: string | null }
 ): Promise<Order | null> {
-  const now = new Date().toISOString();
-
   const { data, error } = await supabase
-    .from('orders')
-    .update({
-      order_status: 'shipped',
-      tracking_number: params.trackingNumber ?? null,
-      shipping_carrier: params.shippingCarrier ?? null,
-      shipped_at: now,
-      updated_at: now,
+    .rpc('advance_order_fulfillment', {
+      p_order_id: orderId,
+      p_next_status: 'shipped',
+      p_tracking_number: params.trackingNumber ?? null,
+      p_shipping_carrier: params.shippingCarrier ?? null,
     })
-    .eq('id', orderId)
-    .select()
     .single();
 
   if (error) throw error;
-  return data as Order;
+
+  const order = data as Order;
+  await sendOrderLifecyclePush(order.id, 'order_shipped');
+  return order;
 }
 
 /**
@@ -82,19 +51,18 @@ export async function shipOrder(
  * - Sets delivered_at timestamp
  */
 export async function markDelivered(orderId: string): Promise<Order | null> {
-  const now = new Date().toISOString();
-
   const { data, error } = await supabase
-    .from('orders')
-    .update({
-      order_status: 'delivered',
-      delivered_at: now,
-      updated_at: now,
+    .rpc('advance_order_fulfillment', {
+      p_order_id: orderId,
+      p_next_status: 'delivered',
+      p_tracking_number: null,
+      p_shipping_carrier: null,
     })
-    .eq('id', orderId)
-    .select()
     .single();
 
   if (error) throw error;
-  return data as Order;
+
+  const order = data as Order;
+  await sendOrderLifecyclePush(order.id, 'order_delivered');
+  return order;
 }

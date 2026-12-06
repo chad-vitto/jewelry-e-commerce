@@ -1,6 +1,7 @@
 import { PaymentProof } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { useCallback, useState } from 'react';
+import { sendOrderLifecyclePush } from '@/services/orderNotificationService';
 
 export interface AdminPaymentsAPI {
   loading: boolean;
@@ -62,6 +63,7 @@ export function useAdminPayments(): AdminPaymentsAPI {
       if (error) throw error;
       if (!data) throw new Error('Payment verification returned no data');
 
+      await sendOrderLifecyclePush((data as PaymentProof).order_id, 'payment_verified');
       return data as PaymentProof;
     } catch (err) {
       const message =

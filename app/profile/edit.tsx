@@ -50,10 +50,27 @@ export default function EditProfileScreen() {
             type: 'image/jpeg',
           },
           'avatars',
+          user.id,
         );
 
         if (!avatarUrl) {
           throw new Error('Avatar upload failed');
+        }
+
+        if (user.avatar_url) {
+          const publicMarker = '/storage/v1/object/public/avatars/';
+          const markerIndex = user.avatar_url.indexOf(publicMarker);
+          if (markerIndex >= 0) {
+            const oldPath = decodeURIComponent(
+              user.avatar_url.slice(markerIndex + publicMarker.length),
+            );
+            const { error: removeError } = await supabase.storage
+              .from('avatars')
+              .remove([oldPath]);
+            if (removeError) {
+              console.warn('Unable to remove previous avatar:', removeError);
+            }
+          }
         }
       }
 

@@ -1,0 +1,14 @@
+-- Add payment_reference column to orders table (if it doesn't exist)
+ALTER TABLE orders
+ADD COLUMN IF NOT EXISTS payment_reference text;
+
+-- Update order_status CHECK constraint to include 'refunded'
+-- First, we need to drop the old constraint and add a new one
+ALTER TABLE orders
+DROP CONSTRAINT IF EXISTS orders_order_status_check;
+
+ALTER TABLE orders
+ADD CONSTRAINT orders_order_status_check CHECK (order_status IN ('pending','confirmed','processing','shipped','delivered','cancelled','refunded'));
+
+-- Create index if not exists for better query performance
+CREATE INDEX IF NOT EXISTS idx_orders_order_status ON orders(order_status);

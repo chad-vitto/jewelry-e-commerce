@@ -1,17 +1,23 @@
 import { supabase } from '@/lib/supabase';
 import { useCallback, useEffect, useState } from 'react';
 import { usePaymentProofs } from '@/hooks/usePaymentProofs';
+import { useAuthStore } from '@/store';
 import type { PaymentProof } from '@/types';
 
 export function usePaymentProof(orderId?: string) {
     const { getPaymentProof } = usePaymentProofs();
+    const userId = useAuthStore((state) => state.user?.id);
 
     const [paymentProof, setPaymentProof] = useState<PaymentProof | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<Error | null>(null);
 
     const refresh = useCallback(async () => {
-        if (!orderId) return;
+        if (!orderId || !userId) {
+            setPaymentProof(null);
+            setLoading(false);
+            return;
+        }
 
         try {
             setLoading(true);
@@ -24,20 +30,25 @@ export function usePaymentProof(orderId?: string) {
         } finally {
             setLoading(false);
         }
-    }, [orderId, getPaymentProof]);
+    }, [orderId, getPaymentProof, userId]);
 
     useEffect(() => {
-        if (!orderId) return;
+        if (!orderId || !userId) {
+            setPaymentProof(null);
+            setError(null);
+            setLoading(false);
+            return;
+        }
 
         const timeoutId = window.setTimeout(() => {
             void refresh();
         }, 0);
 
         return () => window.clearTimeout(timeoutId);
-    }, [orderId, refresh]);
+    }, [orderId, userId, refresh]);
 
     useEffect(() => {
-        if (!orderId) return;
+        if (!orderId || !userId) return;
 
         const channel = supabase
             .channel(`payment-proof:${orderId}`)
@@ -59,7 +70,7 @@ export function usePaymentProof(orderId?: string) {
         return () => {
             void supabase.removeChannel(channel);
         };
-    }, [orderId]);
+    }, [orderId, userId]);
 
     return {
         paymentProof,

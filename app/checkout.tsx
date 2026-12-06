@@ -131,6 +131,7 @@ export default function CheckoutScreen() {
           p_items: items.map((item) => ({
             product_id: item.product.id,
             quantity: item.quantity,
+            size: item.size ?? null,
           })),
           p_shipping_address_id: shippingAddress.id,
           p_payment_method: selectedPayment,

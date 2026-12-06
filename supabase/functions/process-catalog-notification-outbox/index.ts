@@ -1,4 +1,5 @@
 
+// @ts-ignore Deno Edge Functions require an explicit TypeScript extension.
 import { deliverCatalogOutboxEvent } from '../send-push-notification/index.ts';
 
 declare const Deno: { env: { get: (key: string) => string | undefined } };

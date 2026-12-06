@@ -2,7 +2,7 @@ import { GoldButton } from '@/components';
 import { useRouter } from 'expo-router';
 import { useTheme } from '@/hooks/useTheme';
 import { useTranslation } from '@/hooks/useTranslation';
-import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
+import { Linking, View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
 import { ChevronLeft, Search, ChevronRight, ShoppingBag, CreditCard, Settings, MessageCircle, Mail, CircleHelp, } from 'lucide-react-native';
 
 import type { AppColors } from '@/constants/themes';
@@ -176,7 +176,9 @@ export default function HelpCenterScreen() {
                         variant="gradient"
                         size="lg"
                         onPress={() => {
-                            // TODO: Connect to support email/chat.
+                            void Linking.openURL(
+                                'mailto:?subject=Reloved%20Jewelry%20Support'
+                            ).catch(() => {});
                         }}
                     />
                 </View>

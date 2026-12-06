@@ -461,9 +461,7 @@ export default function ProfileScreen() {
 
         <Pressable
           style={styles.accountCard}
-          onPress={() => {
-            // TODO: Edit Profile
-          }}
+          onPress={() => router.push('/profile/edit')}
         >
           <User size={22} color={colors.gold.DEFAULT} />
 

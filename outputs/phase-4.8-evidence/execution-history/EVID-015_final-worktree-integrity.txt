@@ -1,0 +1,117 @@
+{
+  "evidence_id": "EVID-015",
+  "captured_at_utc": "2026-11-06T15:04:21.816Z",
+  "source_command": "git --no-pager status --short; re-hash all migration files from EVID-006 and workflow source files from EVID-012; check target migration absence.",
+  "tracked_changed_paths": 24,
+  "untracked_paths": 11,
+  "target_migration_still_absent": true,
+  "migration_files_unchanged": true,
+  "workflow_sources_unchanged": true,
+  "migration_hash_checks": [
+    {
+      "path": "supabase/migrations/20260531_003_storage_buckets.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260531052520_002_production_schema_refinements.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260531052521_003_storage_buckets.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260531052522_004_profile_rls_policies.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260531052523_005_fix_profile_rls_policies.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260531052524_006_relax_profile_insert_policy.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260531052525_007_simplify_profile_policies.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260531052526_008_admin_profile_policies.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260531052527_009_fix_profile_recursion.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260531052528_010_fix_storage_policies.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260601105000_011_product_images_insert_policy.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260601110700_012_fix_storage_objects_policies.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260601111400_013_update_storage_insert_policy.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260806000100_harden_payment_verification.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260806000200_enable_order_payment_realtime.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260806000300_admin_fulfillment_workflow.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20260906202400_create_notification_preferences.sql",
+      "exists": true,
+      "hash_unchanged": true
+    },
+    {
+      "path": "supabase/migrations/20261106000100_create_notification_center.sql",
+      "exists": true,
+      "hash_unchanged": true
+    }
+  ],
+  "workflow_hash_checks": [
+    {
+      "path": "scripts/supabase-workflow.mjs",
+      "hash_unchanged": true
+    },
+    {
+      "path": "scripts/supabase-workflow.test.mjs",
+      "hash_unchanged": true
+    },
+    {
+      "path": "package.json",
+      "hash_unchanged": true
+    }
+  ],
+  "sanitization": "Only counts and in-scope hashes recorded; unrelated paths/content omitted."
+}

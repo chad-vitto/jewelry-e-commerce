@@ -1,0 +1,5 @@
+Evidence ID: EVID-001
+Captured at UTC: 2026-11-06T14:47:46.327Z
+Source command: git --no-pager status --short; PowerShell summary of tracked-change and untracked path counts; Test-Path for target migration and Phase 4.7 report.
+Observed before evidence capture: 24 tracked paths modified; 11 untracked paths; target migration source file absent; Phase 4.7 report present.
+Sanitization: Captured counts and two relevant existence checks only; unrelated changed path names and contents omitted.

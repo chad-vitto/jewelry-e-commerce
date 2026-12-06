@@ -33,26 +33,14 @@ export function useAdminUsers() {
       try {
         setError(null);
 
-        const { data, error: updateError } = await supabase
-          .from('profiles')
-          .update({ role: newRole })
-          .eq('id', userId)
-          .select();
+        const { error: updateError } = await supabase.rpc('admin_set_profile_role', {
+          p_user_id: userId,
+          p_new_role: newRole,
+        });
 
         if (updateError) throw updateError;
 
-        if (!data || data.length === 0) {
-          throw new Error('No rows updated');
-        }
-
-        // Update local state
-        setUsers((prev) =>
-          prev.map((user) =>
-            user.id === userId ? { ...user, role: newRole } : user
-          )
-        );
-
-        await fetchUsers(); // Refresh the user list after updating the role
+        await fetchUsers();
 
         return true;
       } catch (err: any) {

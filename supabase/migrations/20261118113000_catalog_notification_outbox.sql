@@ -1,6 +1,6 @@
 
 -- Durable catalog notification outbox and scheduled-promotion publisher.
-CREATE EXTENSION IF NOT EXISTS pg_net;
+CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
 
 -- Durable push-delivery claims used by direct and outbox sends.
 CREATE TABLE IF NOT EXISTS public.notification_push_deliveries (

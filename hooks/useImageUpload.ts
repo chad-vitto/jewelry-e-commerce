@@ -73,15 +73,17 @@ const createSafeFileName = (name: string) => {
 
 const uploadFileToStorage = async (
   file: ImageFile,
-  bucket: string
+  bucket: string,
+  folder?: string,
 ): Promise<UploadedImage> => {
   const fileName = createSafeFileName(file.name);
+  const storagePath = folder ? `${folder}/${fileName}` : fileName;
 
   const arrayBuffer = await readFileAsArrayBuffer(file.uri);
 
   const { data, error } = await supabase.storage
     .from(bucket)
-    .upload(fileName, arrayBuffer, {
+    .upload(storagePath, arrayBuffer, {
       contentType: file.type || 'image/jpeg',
       upsert: false,
     });
@@ -104,7 +106,11 @@ export const useImageUpload = () => {
   const isUploadingRef = useRef(false);
 
   const uploadImage = useCallback(
-    async (file: ImageFile, bucket: string = 'product-images'): Promise<string | null> => {
+    async (
+      file: ImageFile,
+      bucket: string = 'product-images',
+      folder?: string,
+    ): Promise<string | null> => {
       if (isUploadingRef.current) {
         setError('Another upload is already in progress');
         return null;
@@ -115,7 +121,7 @@ export const useImageUpload = () => {
         setUploadProgress(10);
         setError(null);
 
-        const result = await uploadFileToStorage(file, bucket);
+        const result = await uploadFileToStorage(file, bucket, folder);
 
         setUploadProgress(100);
 

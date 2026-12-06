@@ -39,6 +39,11 @@ export function useOrders(customerId?: string): UseOrdersReturn {
     setError(null);
 
     const queryCustomerId = customerId || userId;
+    if (!queryCustomerId) {
+      setOrders([]);
+      setIsLoading(false);
+      return;
+    }
 
     try {
       let query = supabase
@@ -130,10 +135,12 @@ export function useOrder(id: string) {
   const [order, setOrder] = useState<CustomerOrderCard | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const userId = useAuthStore((state) => state.user?.id);
 
   const refetch = useCallback(async () => {
-    if (!id) {
+    if (!id || !userId) {
       setOrder(null);
+      setError(null);
       setIsLoading(false);
       return;
     }
@@ -156,6 +163,7 @@ export function useOrder(id: string) {
           )
         `)
         .eq('id', id)
+        .eq('customer_id', userId)
         .maybeSingle();
 
       if (fetchError) {
@@ -176,7 +184,7 @@ export function useOrder(id: string) {
     } finally {
       setIsLoading(false);
     }
-  }, [id]);
+  }, [id, userId]);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -187,7 +195,7 @@ export function useOrder(id: string) {
   }, [refetch]);
 
   useEffect(() => {
-    if (!id) return;
+    if (!id || !userId) return;
 
     const channel = supabase
       .channel(`order:${id}`)
@@ -208,7 +216,7 @@ export function useOrder(id: string) {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [id, refetch]);
+  }, [id, userId, refetch]);
 
   return { order, isLoading, error, refetch };
 }

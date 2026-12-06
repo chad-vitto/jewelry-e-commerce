@@ -1,0 +1,32 @@
+{
+  "evidence_id": "EVID-012",
+  "captured_at_utc": "2026-11-06T14:58:51.729Z",
+  "sources": [
+    {
+      "path": "scripts/supabase-workflow.mjs",
+      "sha256": "DE163245857FEDF32548429300B97208407201F4BDA4CFA33AD52BA48E83506E",
+      "git_status": "?? scripts/supabase-workflow.mjs",
+      "tracked": false
+    },
+    {
+      "path": "scripts/supabase-workflow.test.mjs",
+      "sha256": "388E08CF396D0CC673901FA1A2520CAB877307A75CB5CCDDAEACD4DE2FB0FEED",
+      "git_status": "?? scripts/supabase-workflow.test.mjs",
+      "tracked": false
+    },
+    {
+      "path": "package.json",
+      "sha256": "FF89633919FA419104F7D92ACD73371EE9F19AF67CAF71F6E6C548AB17934589",
+      "git_status": " M package.json",
+      "tracked": true
+    }
+  ],
+  "implementation_facts": [
+    "package.json defines supabase:status and supabase:push through scripts/supabase-workflow.mjs",
+    "workflow pins Supabase CLI to 2.117.0",
+    "remote-only versions, invalid versions, validation problems, or ledger mismatch return before db push call",
+    "push additionally requires project-bound history token and explicit confirmation",
+    "tests use injected/mock CLI responses and do not contact Supabase"
+  ],
+  "source_capture": "SHA-256 and status metadata plus reviewed source behavior; full source content not copied."
+}

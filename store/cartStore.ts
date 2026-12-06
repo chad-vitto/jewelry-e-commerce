@@ -32,33 +32,69 @@ export const useCartStore = create<CartStore>()(
     (set, get) => ({
       items: [],
 
+
       addItem: (product: Product, quantity = 1, size?: string) => {
-        if ((product.stock_quantity ?? 0) <= 0) {
+        const stock = product.stock_quantity ?? 0;
+
+        if (stock <= 0 || quantity <= 0) {
           return;
         }
-        triggerHaptic();
+
+        if (
+          product.available_sizes?.length > 0 &&
+          (!size || !product.available_sizes.includes(size))
+        ) {
+          return;
+        }
 
         set((state) => {
-          const existingIndex = state.items.findIndex(
-            (item) => item.product.id === product.id && item.size === size
+          // Count all quantities for this product, regardless of size.
+          const currentProductQuantity = state.items
+            .filter((item) => item.product.id === product.id)
+            .reduce((total, item) => total + item.quantity, 0);
+
+          const remainingStock = stock - currentProductQuantity;
+
+          if (remainingStock <= 0) {
+            return state;
+          }
+
+          const safeQuantity = Math.min(
+            Math.floor(quantity),
+            remainingStock
           );
 
-          if (existingIndex >= 0) {
-            const newItems = [...state.items];
-            const currentQty = newItems[existingIndex].quantity;
+          if (safeQuantity <= 0) {
+            return state;
+          }
 
-            newItems[existingIndex].quantity = Math.min(
-              currentQty + quantity,
-              product.stock_quantity ?? 0
-            )
-            return { items: newItems };
+          const existingIndex = state.items.findIndex(
+            (item) =>
+              item.product.id === product.id &&
+              item.size === size
+          );
+
+          triggerHaptic();
+
+          if (existingIndex >= 0) {
+            return {
+              items: state.items.map((item, index) =>
+                index === existingIndex
+                  ? {
+                    ...item,
+                    quantity: item.quantity + safeQuantity,
+                  }
+                  : item
+              ),
+            };
           }
 
           return {
-            items: [...state.items, { product, quantity, size }],
+            items: [...state.items, { product, quantity: safeQuantity, size, }],
           };
         });
       },
+
 
       removeItem: (productId: string, size?: string) => {
         triggerHaptic();
@@ -68,45 +104,57 @@ export const useCartStore = create<CartStore>()(
         }));
       },
 
+
       updateQuantity: (productId: string, quantity: number, size?: string) => {
-        triggerHaptic();
-
         set((state) => {
-
           const item = state.items.find(
-            (i) =>
-              i.product.id === productId &&
-              i.size === size
+            (i) => i.product.id === productId && i.size === size
           );
 
-          if (!item)
+          if (!item) {
             return state;
+          }
 
-          const maxStock = item.product.stock_quantity ?? 0;
+          if (quantity <= 0) {
+            return {
+              items: state.items.filter(
+                (i) => !(i.product.id === productId && i.size === size)
+              ),
+            };
+          }
 
-          const safeQuantity = Math.min(quantity, maxStock);
+          const otherQuantity = state.items
+            .filter((i) => i.product.id === productId && i.size !== size)
+            .reduce((total, i) => total + i.quantity, 0);
+
+          const availableStock = Math.max(
+            0,
+            (item.product.stock_quantity ?? 0) - otherQuantity
+          );
+
+          const safeQuantity = Math.min(
+            Math.floor(quantity),
+            availableStock
+          );
 
           if (safeQuantity <= 0) {
             return {
               items: state.items.filter(
-                (i) =>
-                  !(
-                    i.product.id === productId &&
-                    i.size === size)
+                (i) => !(i.product.id === productId && i.size === size)
               ),
             };
-
           }
+
           return {
             items: state.items.map((i) =>
-              i.product.id === productId &&
-                i.size === size
+              i.product.id === productId && i.size === size
                 ? { ...i, quantity: safeQuantity }
                 : i
             ),
           };
         });
       },
+
       clearCart: () => set({ items: [], selectedPromotionId: null, }),
 
       getItemCount: () => {

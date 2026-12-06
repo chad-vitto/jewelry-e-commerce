@@ -4,6 +4,7 @@ import { Product, Order, AdminOrder, Inquiry } from '@/types';
 import { MOCK_PRODUCTS, MOCK_ADMIN_ORDERS } from '@/mock';
 import { useAuthStore } from '@/store';
 import { dispatchCatalogNotificationSource } from '@/services/catalogNotificationService';
+import { sendOrderLifecyclePush } from '@/services/orderNotificationService';
 
 // Admin Products Hook
 interface UseAdminProductsReturn {
@@ -64,13 +65,26 @@ export function useAdminProducts(): UseAdminProductsReturn {
   }, [isAdmin, fetchProducts]);
 
   const createProduct = async (productData: Partial<Product>) => {
+    const name = productData.name?.trim();
+    if (!name) {
+      return { error: 'Product name is required', data: null };
+    }
+
+    const slug = productData.slug?.trim() || name
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-');
+    if (!slug) {
+      return { error: 'Product name must contain letters or numbers', data: null };
+    }
+
     try {
-
-
       const { data, error: insertError } = await supabase
         .from('products')
         .insert({
-          name: productData.name,
+          sku: productData.sku?.trim() || `SKU-${Date.now()}`,
+          slug,
+          name,
           description: productData.description,
           category: productData.category,
           price_php: productData.price_php,
@@ -217,18 +231,38 @@ export function useAdminOrders(): UseAdminOrdersReturn {
     trackingNumber?: string
   ) => {
     try {
-      const updates: Partial<Order> = { order_status: status };
-      if (trackingNumber) {
-        updates.tracking_number = trackingNumber;
-      }
+      if (status === 'processing') {
+        const { error: transitionError } = await supabase.rpc(
+          'start_order_processing',
+          { p_order_id: id },
+        );
+        if (transitionError) return { error: transitionError.message };
+        await sendOrderLifecyclePush(id, 'fulfillment_started');
+      } else if (status === 'shipped' || status === 'delivered') {
+        const { error: transitionError } = await supabase.rpc(
+          'advance_order_fulfillment',
+          {
+            p_order_id: id,
+            p_next_status: status,
+            p_tracking_number: status === 'shipped' ? trackingNumber ?? null : null,
+            p_shipping_carrier: null,
+          },
+        );
+        if (transitionError) return { error: transitionError.message };
+        await sendOrderLifecyclePush(
+          id,
+          status === 'shipped' ? 'order_shipped' : 'order_delivered',
+        );
+      } else {
+        const updates: Partial<Order> = { order_status: status };
+        if (trackingNumber) updates.tracking_number = trackingNumber;
 
-      const { error: updateError } = await supabase
-        .from('orders')
-        .update(updates)
-        .eq('id', id);
+        const { error: updateError } = await supabase
+          .from('orders')
+          .update(updates)
+          .eq('id', id);
 
-      if (updateError) {
-        return { error: updateError.message };
+        if (updateError) return { error: updateError.message };
       }
 
       await fetchOrders();
@@ -239,21 +273,10 @@ export function useAdminOrders(): UseAdminOrdersReturn {
   };
 
   const updatePaymentStatus = async (id: string, status: Order['payment_status']) => {
-    try {
-      const { error: updateError } = await supabase
-        .from('orders')
-        .update({ payment_status: status })
-        .eq('id', id);
-
-      if (updateError) {
-        return { error: updateError.message };
-      }
-
-      await fetchOrders();
-      return { error: null };
-    } catch (err) {
-      return { error: 'An unexpected error occurred', err };
-    }
+    void id;
+    return {
+      error: `Direct payment status changes to "${status}" are disabled; use payment verification or refund workflows.`,
+    };
   };
 
 

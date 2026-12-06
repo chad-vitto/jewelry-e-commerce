@@ -16,6 +16,7 @@ interface ProductCarouselProps {
   onSeeAll?: () => void;
   wishlistIds?: string[];
   onWishlistToggle?: (productId: string) => void;
+  onAddToCart?: (product: Product, size?: string) => void;
 }
 
 export function ProductCarousel({
@@ -25,6 +26,7 @@ export function ProductCarousel({
   onSeeAll,
   wishlistIds = EMPTY_WISHLIST_IDS,
   onWishlistToggle,
+  onAddToCart,
 }: ProductCarouselProps) {
   const router = useRouter();
   const { colors } = useTheme();
@@ -43,8 +45,9 @@ export function ProductCarousel({
       onPress={handleProductPress}
       isWishlisted={wishlistIds.includes(item.id)}
       onWishlistToggle={onWishlistToggle}
+      onAddToCart={onAddToCart}
     />
-  ), [handleProductPress, onWishlistToggle, wishlistIds]);
+  ), [handleProductPress, onWishlistToggle, onAddToCart, wishlistIds]);
 
   if (products.length === 0) return null;
 
@@ -80,6 +83,7 @@ interface ProductGridProps {
   products: Product[];
   wishlistIds?: string[];
   onWishlistToggle?: (productId: string) => void;
+  onAddToCart?: (product: Product, size?: string) => void;
   numColumns?: number;
 }
 
@@ -88,6 +92,7 @@ export function ProductGrid({
   products,
   wishlistIds = [],
   onWishlistToggle,
+  onAddToCart,
   numColumns = 2,
 }: ProductGridProps) {
   const router = useRouter();
@@ -112,6 +117,7 @@ export function ProductGrid({
             onPress={() => handleProductPress(product)}
             isWishlisted={wishlistIds.includes(product.id)}
             onWishlistToggle={() => onWishlistToggle?.(product.id)}
+            onAddToCart={onAddToCart}
           />
         ))}
       </View>
@@ -121,14 +127,14 @@ export function ProductGrid({
 
 const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
-    marginBottom: 24,
+    marginBottom: 20,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    marginBottom: 16,
+    marginBottom: 20,
   },
   title: {
     fontFamily: 'CormorantGaramond_700Bold',

@@ -2,26 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Product, ProductCategory, ProductFilters } from '@/types';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useProducts } from '@/hooks';
-import { useWishlistStore } from '@/store';
+import { useCartStore, useWishlistStore } from '@/store';
 import { useTheme } from '@/hooks/useTheme';
 import type { AppColors } from '@/constants/themes';
-import {
-    View,
-    StyleSheet,
-    FlatList,
-    ActivityIndicator,
-    Pressable,
-    Text,
-} from 'react-native';
-import {
-    SearchBar,
-    CategoryFilter,
-    ProductCard,
-    SectionSkeleton,
-    EmptySearch,
-    EmptyCategory,
-} from '@/components';
+import { View, StyleSheet, FlatList, ActivityIndicator, Pressable, Text } from 'react-native';
+import { SearchBar, CategoryFilter, ProductCard, SectionSkeleton, EmptySearch, EmptyCategory, } from '@/components';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CartSnackbar } from '@/components/feedback/CartSnackbar';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -30,14 +17,16 @@ type ShopCategory = ProductCategory | 'all';
 export default function ShopScreen() {
   const router = useRouter();
 
-  const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const { colors, isDark } = useTheme();
+  const styles = createStyles(colors, isDark);
   const insets = useSafeAreaInsets();
 
   const params = useLocalSearchParams<{ category?: string; resetCategory?: string }>();
 
-  const { productIds: wishlistIds, toggleItem: toggleWishlist } =
-    useWishlistStore();
+  const { productIds: wishlistIds, toggleItem: toggleWishlist } = useWishlistStore();
+  const { items, addItem: addToCart } = useCartStore();
+  const [snackbarProduct, setSnackbarProduct] = useState<Product | null>(null);
+  const [showSnackbar, setShowSnackbar] = useState(false);
 
   const [search, setSearch] = useState('');
 
@@ -87,6 +76,27 @@ export default function ShopScreen() {
     });
   }, [router]);
 
+  const handleAddToCart = useCallback(
+    (product: Product, size?: string) => {
+      if (product.stock_quantity <= 0) {
+        return;
+      }
+
+      const existingQuantity = items
+        .filter((item) => item.product.id === product.id)
+        .reduce((total, item) => total + item.quantity, 0);
+
+      if (existingQuantity >= product.stock_quantity) {
+        return;
+      }
+
+      addToCart(product, 1, size);
+      setSnackbarProduct(product);
+      setShowSnackbar(true);
+    },
+    [items, addToCart],
+  );
+
   const paginatedProducts = products.slice(0, page * ITEMS_PER_PAGE);
   const hasMore = products.length > paginatedProducts.length;
 
@@ -96,14 +106,16 @@ export default function ShopScreen() {
     }
   };
 
-  const renderProduct = useCallback(({ item }: { item: Product }) => (
-    <ProductCard
-      product={item}
-      onPress={handleProductPress}
-      isWishlisted={wishlistIds.includes(item.id)}
-      onWishlistToggle={handleWishlistToggle}
-    />
-  ), [wishlistIds, handleProductPress, handleWishlistToggle]);
+  const renderProduct = useCallback(
+    ({ item }: { item: Product }) => (
+      <ProductCard
+        product={item}
+        onPress={handleProductPress}
+        isWishlisted={wishlistIds.includes(item.id)}
+        onWishlistToggle={handleWishlistToggle}
+        onAddToCart={handleAddToCart}
+      />
+    ), [wishlistIds, handleProductPress, handleWishlistToggle, handleAddToCart]);
 
   const renderFooter = () => {
     if (!hasMore) return null;
@@ -189,11 +201,24 @@ export default function ShopScreen() {
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      {snackbarProduct && (
+        <CartSnackbar
+          visible={showSnackbar}
+          productName={snackbarProduct.name}
+          imageUri={snackbarProduct.product_images?.[0]?.image_url}
+          onDismiss={() => setShowSnackbar(false)}
+          onViewCart={() => {
+            setShowSnackbar(false);
+            router.push('/cart');
+          }}
+        />
+      )}
     </View>
   );
 }
 
-const createStyles = (colors: AppColors) => StyleSheet.create({
+const createStyles = (colors: AppColors, isDark: boolean) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.primary,
@@ -203,6 +228,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     paddingTop: 40,
     paddingBottom: 8,
   },
+
   sortContainer: {
     paddingHorizontal: 12,
     paddingVertical: 12,
@@ -215,9 +241,9 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: colors.surface,
+    backgroundColor: isDark ? '#1C1A18' : colors.surface,
     borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
+    borderColor: isDark ? '#38322A' : colors.border.DEFAULT,
   },
   sortChipActive: {
     backgroundColor: colors.gold.DEFAULT,
@@ -226,11 +252,12 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   sortChipLabel: {
     fontFamily: 'Inter_500Medium',
     fontSize: 13,
-    color: colors.text.secondary,
+    color: isDark ? '#B8A77D' : colors.text.secondary,
   },
   sortChipLabelActive: {
     color: colors.primary,
   },
+
   gridContainer: {
     flex: 1,
   },

@@ -12,8 +12,8 @@ interface CategoryFilterProps {
 }
 
 export function CategoryFilter({ selected, onSelect }: CategoryFilterProps) {
-  const { colors } = useTheme();
-  const styles = createStyles(colors);
+  const { colors, isDark } = useTheme();
+  const styles = createStyles(colors, isDark);
 
   const allCategories = useMemo(
     () => [{ id: 'all', name: 'All', slug: 'all' }, ...CATEGORIES],
@@ -104,7 +104,7 @@ export function CategoryFilter({ selected, onSelect }: CategoryFilterProps) {
   );
 }
 
-const createStyles = (colors: AppColors) => StyleSheet.create({
+const createStyles = (colors: AppColors, isDark: boolean) => StyleSheet.create({
   container: {
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -125,7 +125,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     marginTop: 8,
     fontSize: 12,
     textAlign: 'center',
-    color: colors.text.secondary,
+    color: isDark ? '#B8A77D' : colors.text.secondary,
     fontFamily: 'Inter_500Medium',
   },
 
@@ -145,7 +145,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   imageWrapperActive: {
     borderWidth: 3,
     borderColor: colors.gold.DEFAULT,
-    borderRadius: 38, // explicitly repeat
+    borderRadius: 38,
   },
 
   categoryImage: {

@@ -1,6 +1,3 @@
-
-import { Key } from "react";
-
 export type UserRole = 'customer' | 'staff' | 'admin';
 
 export type ProductCategory = 'rings' | 'earrings' | 'necklaces' | 'pendants' | 'bracelets' | 'wedding_sets';
@@ -72,13 +69,22 @@ export interface Profile {
 }
 
 export interface OrderItem {
-  product_id: string;
+  id: string;
+  order_id: string;
+  product_id: string | null;
+
   product_name: string;
-  product_image: string;
-  quantity: number;
+  product_image: string | null;
   price_php: number;
-  gold_purity: string;
-  size?: string;
+  quantity: number;
+  subtotal_php: number;
+
+  // Order-time product snapshots
+  size: string | null;
+  product_description: string | null;
+  gold_purity: string | null;
+  weight_grams: number | null;
+  product_image_url: string | null;
 }
 
 export interface AdminOrderItem extends OrderItem {
@@ -129,6 +135,19 @@ export interface Order {
   updated_at: string;
 }
 
+export interface Notification {
+  id: string;
+  user_id: string;
+  order_id: string | null;
+  event_type: string;
+  event_key: string;
+  title: string;
+  body: string;
+  is_read: boolean;
+  deleted_at?: string | null;
+  created_at: string;
+}
+
 export interface CustomerOrderImage {
   image_url: string;
   sort_order: number;
@@ -139,7 +158,6 @@ interface CustomerOrderProduct extends Omit<Product, 'product_images'> {
 }
 
 export interface CustomerOrderItem extends OrderItem {
-  id: Key | null | undefined;
   products: CustomerOrderProduct | null;
 }
 

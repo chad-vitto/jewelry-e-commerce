@@ -9,7 +9,7 @@ import { Image } from 'expo-image';
 interface CartSnackbarProps {
     visible: boolean;
     productName: string;
-    imageUri: string;
+    imageUri?: string;
     onDismiss: () => void;
     onViewCart: () => void;
 }
@@ -132,12 +132,18 @@ export function CartSnackbar({
                 </View>
 
                 <View style={styles.thumbnailContainer}>
-                    <Image
-                        source={{ uri: imageUri }}
-                        style={styles.thumbnail}
-                        contentFit="cover"
-                        transition={150}
-                    />
+                    {imageUri ? (
+                        <Image
+                            source={{ uri: imageUri }}
+                            style={styles.thumbnail}
+                            contentFit="cover"
+                            transition={150}
+                        />
+                    ) : (
+                        <View style={styles.thumbnailPlaceholder}>
+                            <ShoppingCart size={22} color={colors.gold.DEFAULT} />
+                        </View>
+                    )}
                 </View>
 
                 <Pressable
@@ -270,6 +276,16 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
         borderColor: 'rgba(212, 175, 55, 0.35)',
 
         backgroundColor: colors.surface,
+    },
+    thumbnailPlaceholder: {
+        width: 44,
+        height: 44,
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.border.gold,
     },
 
     buttonText: {

@@ -22,6 +22,7 @@ import { useState } from 'react';
 import { Alert, Text, ScrollView, StyleSheet, TouchableOpacity, View, Pressable } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '@/lib/supabase';
+import { openAddressInMaps } from '@/utils/openAddressInMaps';
 
 
 export default function OrderDetailScreen() {
@@ -53,15 +54,15 @@ export default function OrderDetailScreen() {
       return;
     }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      quality: 0.8,
-    });
-
-    if (result.canceled) return;
-
     try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        quality: 0.8,
+      });
+
+      if (result.canceled || !result.assets[0]) return;
+
       const asset = result.assets[0];
 
       const { storagePath, uploadedBy } = await uploadReceipt(asset, orderId);
@@ -86,7 +87,11 @@ export default function OrderDetailScreen() {
       await refreshPaymentProof();
       setDraftReferenceNumber(null);
     } catch (err) {
-      console.error(err);
+      console.error('Failed to select or upload payment receipt:', err);
+      Alert.alert(
+        'Upload failed',
+        'Unable to open the photo library or upload your receipt. Please try again.',
+      );
     }
   };
   if (isLoading) {
@@ -110,7 +115,12 @@ export default function OrderDetailScreen() {
   const canCancelOrder = order.order_status === 'pending' || order.order_status === 'confirmed';
   const isOrderCancelled = order.order_status === 'cancelled';
 
-  const handleOpenMap = () => { // TODO: Open Google Maps / Apple Maps
+  const handleOpenMap = () => {
+    if (shippingAddress) {
+      void openAddressInMaps(shippingAddress);
+    } else {
+      Alert.alert('Address unavailable', 'A shipping address is not available for this order.');
+    }
   };
 
   const confirmCancelOrder = () => {
@@ -248,6 +258,13 @@ export default function OrderDetailScreen() {
                 <UploadProofButton
                   onUploadPress={handleUploadPress}
                   loading={paymentProofLoading}
+                  disabled={!hasReferenceNumber}
+                  onDisabledPress={() =>
+                    Alert.alert(
+                      'Reference number required',
+                      'Enter your payment reference number before uploading a receipt.',
+                    )
+                  }
                 />
               )
             )}
@@ -438,4 +455,3 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     marginLeft: 4,
   },
 });
-

@@ -131,14 +131,64 @@ export function GoldPurityBadge({ purity }: { purity: string }) {
 
 // Stock Badge
 export function StockBadge({ quantity }: { quantity: number }) {
+  const { colors, isDark } = useTheme();
+
+  const stockStyle = isDark
+    ? {
+      backgroundColor:
+        quantity === 0
+          ? 'rgba(244, 67, 54, 0.14)'
+          : quantity <= 5
+            ? 'rgba(201, 168, 76, 0.14)'
+            : 'rgba(76, 175, 80, 0.12)',
+      textColor:
+        quantity === 0
+          ? colors.status.error
+          : quantity <= 5
+            ? '#D7B85A'
+            : colors.status.success,
+    }
+    : null;
+
   if (quantity === 0) {
-    return <Badge label="Out of Stock" variant="error" size="sm" />;
+    return stockStyle ? (
+      <Badge label="Out of Stock" variant="error" size="sm" />
+    ) : (
+      <Badge label="Out of Stock" variant="error" size="sm" />
+    );
   }
+
   if (quantity <= 5) {
-    return <Badge label={`Low Stock (${quantity})`} variant="warning" size="sm" />;
+    return stockStyle ? (
+      <View
+        style={{
+          backgroundColor: stockStyle.backgroundColor,
+          paddingHorizontal: 8,
+          paddingVertical: 4,
+          borderRadius: 12,
+          alignSelf: 'flex-start',
+        }}
+      >
+        <Text
+          style={{
+            color: stockStyle.textColor,
+            fontFamily: 'Inter_600SemiBold',
+            fontSize: 11,
+            textTransform: 'uppercase',
+            letterSpacing: 0.5,
+          }}
+        >
+          Low Stock ({quantity})
+        </Text>
+      </View>
+    ) : (
+      <Badge label={`Low Stock (${quantity})`} variant="warning" size="sm" />
+    );
   }
+
   return <Badge label="In Stock" variant="success" size="sm" />;
 }
+
 
 const styles = StyleSheet.create({
   badge: {

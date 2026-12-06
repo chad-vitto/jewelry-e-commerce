@@ -3,6 +3,7 @@ import { View, Alert, StyleSheet } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { ProductForm } from '@/components/ProductForm';
 import { supabase } from '@/lib/supabase';
+import { dispatchCatalogNotificationSource } from '@/services/catalogNotificationService';
 import { useTheme } from '@/hooks/useTheme';
 import type { AppColors } from '@/constants/themes';
 
@@ -65,6 +66,8 @@ export default function NewProductScreen() {
 
         if (imageError) throw imageError;
       }
+
+      await dispatchCatalogNotificationSource('product', product.id);
 
       Alert.alert('Success', 'Product created successfully!', [
         {

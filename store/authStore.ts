@@ -1,11 +1,54 @@
 import { create } from 'zustand';
 import { supabase } from '@/lib/supabase';
 import { Profile, AuthState } from '@/types';
-import { registerAndSavePushToken } from '@/services/pushNotificationService';
+import { registerAndSavePushToken, removePushToken } from '@/services/pushNotificationService';
+import * as Linking from 'expo-linking';
+
+const EMAIL_CONFIRMATION_CALLBACK_PATH = 'auth/callback';
+type EmailConfirmationPayload = {
+  code?: string;
+  tokenHash?: string;
+  type?: string;
+  accessToken?: string;
+  refreshToken?: string;
+};
+
+function getConfirmationErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error ?? '');
+  const normalizedMessage = message.toLowerCase();
+
+  if (normalizedMessage.includes('expired') || normalizedMessage.includes('otp_expired')) {
+    return 'This confirmation link has expired. Please request a new confirmation email.';
+  }
+
+  if (normalizedMessage.includes('invalid') || normalizedMessage.includes('code verifier')) {
+    return 'This confirmation link is invalid or has already been used. Please request a new confirmation email.';
+  }
+
+  if (normalizedMessage.includes('network') || normalizedMessage.includes('fetch')) {
+    return 'We could not connect to confirm your email. Check your connection and try the link again.';
+  }
+
+  return 'We could not confirm your email. Please request a new confirmation email and try again.';
+}
 
 interface AuthStore extends AuthState {
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signUp: (email: string, password: string, fullName: string, phone?: string) => Promise<{ error: string | null }>;
+  signIn: (email: string, password: string) => Promise<{
+    error: string | null;
+    errorMessage?: string;
+  }>;
+
+  signUp: (
+    email: string,
+    password: string,
+    fullName: string,
+    phone?: string
+  ) => Promise<{
+    error: string | null;
+    requiresEmailConfirmation: boolean;
+    errorMessage?: string;
+  }>;
+  completeEmailConfirmation: (payload: EmailConfirmationPayload) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: string | null }>;
   updatePassword: (currentPassword: string, newPassword: string) => Promise<{ error: string | null }>;
@@ -90,7 +133,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       return { error: null };
     } catch (error) {
       set({ isLoading: false });
-      return { error: 'An unexpected error occurred' };
+      return { error: 'An unexpected error occurred', errorMessage: error instanceof Error ? error.message : String(error ?? '') };
     }
   },
 
@@ -100,40 +143,88 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          // This must match the staging Supabase Auth redirect allow-list.
+          emailRedirectTo: Linking.createURL(EMAIL_CONFIRMATION_CALLBACK_PATH, { scheme: 'relovedgold' }),
+          data: {
+            full_name: fullName,
+            phone_number: phone || null,
+          },
+        },
       });
 
       if (error) {
         set({ isLoading: false });
-        return { error: error.message };
+        return { error: error.message, requiresEmailConfirmation: false };
       }
 
-      if (data.user) {
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .insert({
-            id: data.user.id,
-            email,
-            full_name: fullName,
-            phone_number: phone || null,
-            role: 'customer',
-          });
+      // With Confirm email enabled, Supabase returns a user but deliberately
+      // does not return a session. Do not fetch a protected profile yet.
+      if (!data.session) {
+        set({ isLoading: false });
+        return { error: null, requiresEmailConfirmation: true };
+      }
 
-        if (profileError) {
-          set({ isLoading: false });
-          return { error: profileError.message };
+      await get().fetchProfile();
+      return { error: null, requiresEmailConfirmation: false };
+    } catch (error) {
+      set({ isLoading: false });
+      return { error: 'An unexpected error occurred', requiresEmailConfirmation: false, errorMessage: error instanceof Error ? error.message : String(error ?? '') };
+    }
+  },
+
+  completeEmailConfirmation: async ({ code, tokenHash, type, accessToken, refreshToken }: EmailConfirmationPayload) => {
+    try {
+      set({ isLoading: true });
+      const verifyType =
+        type === 'email' || type === 'signup' ? type : null;
+
+      let result;
+
+      if (code) {
+        result = await supabase.auth.exchangeCodeForSession(code);
+      } else if (tokenHash && verifyType) {
+        result = await supabase.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: verifyType,
+        });
+      } else if (accessToken && refreshToken) {
+        result = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+      } else {
+        result = {
+          data: { session: null },
+          error: new Error('Missing or unsupported confirmation parameters'),
+        };
+      }
+      const { data, error } = result;
+
+      if (error || !data.session) {
+        const { data: existingSession } = await supabase.auth.getSession();
+        if (existingSession.session) {
+          await get().fetchProfile();
+          return { error: null };
         }
+        set({ isLoading: false });
+        return { error: getConfirmationErrorMessage(error) };
       }
 
       await get().fetchProfile();
       return { error: null };
     } catch (error) {
       set({ isLoading: false });
-      return { error: 'An unexpected error occurred' };
+      return { error: getConfirmationErrorMessage(error) };
     }
   },
 
   signOut: async () => {
     try {
+      const pushResult = await removePushToken();
+      if (!pushResult.success) {
+        console.warn('Unable to remove push token during sign-out:', pushResult.error);
+      }
       await supabase.auth.signOut();
       set({ user: null, isAuthenticated: false, isAdmin: false, canAccessDashboard: false, isLoading: false });
     } catch (error) {
@@ -154,7 +245,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       const { error } = await supabase.auth.resetPasswordForEmail(email);
       return { error: error?.message || null };
     } catch (error) {
-      return { error: 'An unexpected error occurred' };
+      return { error: 'An unexpected error occurred', errorMessage: error instanceof Error ? error.message : String(error ?? '') };
     }
   },
 
@@ -206,18 +297,12 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 // Subscribe to auth changes
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_IN') {
-    useAuthStore.getState().fetchProfile();
-
+    // Defer push token registration outside the auth callback.
     setTimeout(() => {
       registerAndSavePushToken().catch((error) => {
-        console.error(
-          'Push notification registration failed:',
-          error,
-        );
+        console.error('Push notification registration failed:', error);
       });
     }, 0);
-  } else if (event === 'TOKEN_REFRESHED') {
-    useAuthStore.getState().fetchProfile();
   } else if (event === 'SIGNED_OUT') {
     useAuthStore.setState({
       user: null,

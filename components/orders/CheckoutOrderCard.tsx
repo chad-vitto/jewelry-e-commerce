@@ -1,38 +1,16 @@
 import React from 'react';
-import { Image } from 'expo-image';
 import { formatCurrency } from '@/constants';
+import { Image } from 'expo-image';
 import { useTheme } from '@/hooks/useTheme';
 import type { AppColors } from '@/constants/themes';
-import {
-  ShoppingCart,
-  Crown,
-  Scale,
-  Package,
-} from 'lucide-react-native';
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-} from 'react-native';
+import { ShoppingCart, Crown, Scale, Package, Ruler, } from 'lucide-react-native';
+import { View, Text, Pressable, StyleSheet, } from 'react-native';
+import type { CartItem } from '@/types';
 
-interface CheckoutCartItem {
-  quantity: number;
-  product: {
-    id: string;
-    name: string;
-    description?: string | null;
-    price_php: number;
-    gold_purity?: string | null;
-    weight_grams?: number | null;
-    product_images?: {
-      image_url: string;
-    }[];
-  };
-}
+
 
 interface CheckoutOrderCardProps {
-  items: CheckoutCartItem[];
+  items: CartItem[];
   onEditCart: () => void;
 }
 
@@ -81,7 +59,7 @@ export function CheckoutOrderCard({
           item.product.product_images?.[0]?.image_url ?? null;
 
         return (
-          <React.Fragment key={item.product.id}>
+          <React.Fragment key={`${item.product.id}-${item.size ?? 'default'}`}>
             <View style={styles.productRow}>
               {image ? (
                 <Image
@@ -135,6 +113,24 @@ export function CheckoutOrderCard({
                         {item.product.weight_grams} g
                       </Text>
                     </View>
+                  )}
+
+                  {!!item.size && (
+                    <>
+                      {(!!item.product.gold_purity || !!item.product.weight_grams) && (
+                        <View style={styles.specDivider} />
+                      )}
+
+                      <View style={styles.specItem}>
+                        <Ruler
+                          size={13}
+                          color={colors.gold.DEFAULT}
+                        />
+                        <Text style={styles.specText}>
+                          Size {item.size}
+                        </Text>
+                      </View>
+                    </>
                   )}
                 </View>
 
@@ -245,7 +241,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   productRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingVertical: 4,
+    paddingVertical: 6,
   },
 
   productImage: {
@@ -275,15 +271,18 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
   },
 
   productName: {
-    fontSize: 18,
-    fontFamily: 'Inter_700Bold',
+    fontSize: 20,
+    lineHeight: 24,
+    fontFamily: 'CormorantGaramond_600SemiBold',
     color: colors.text.primary,
   },
 
   specRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    marginTop: 5,
+    marginTop: 6,
+    rowGap: 4,
   },
 
   specItem: {
@@ -295,31 +294,34 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     width: 1,
     height: 13,
     backgroundColor: colors.border.gold,
-    marginHorizontal: 10,
+    marginHorizontal: 6,
   },
 
   specText: {
     marginLeft: 4,
     fontSize: 12,
+    lineHeight: 16,
     fontFamily: 'Inter_600SemiBold',
     color: colors.gold.DEFAULT,
   },
 
   description: {
-    marginTop: 6,
-    fontSize: 13,
+    marginTop: 7,
+    fontSize: 12,
+    lineHeight: 17,
     color: colors.text.secondary,
   },
 
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     marginTop: 8,
   },
 
   qtyText: {
-    fontSize: 13,
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
     color: colors.text.secondary,
   },
 

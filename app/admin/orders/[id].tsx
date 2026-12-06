@@ -13,15 +13,15 @@ import { ShippingInfoCard } from '@/components/orders/ShippingInfoCard';
 import { useAdminPayments } from '@/hooks/useAdminPayments';
 import { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useOrder } from '@/hooks/useOrders';
 import { usePaymentProofImage } from '@/hooks/usePaymentProofImage';
 import { ChevronLeft, CreditCard, Package, Receipt, Truck } from 'lucide-react-native';
 import { Text, ScrollView, StyleSheet, Pressable, View, ActivityIndicator, Alert } from 'react-native';
 import { OrderStatus, PaymentProofStatus, type PaymentProof } from '@/types';
 import { ShippingAddressCard } from '@/components/orders/ShippingAddressCard';
+import { openAddressInMaps } from '@/utils/openAddressInMaps';
 import { useTheme } from '@/hooks/useTheme';
 import type { AppColors } from '@/constants/themes';
-import { useAdminOrders } from '@/hooks';
+import { useAdminOrder, useAdminOrders } from '@/hooks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function AdminOrderDetailScreen() {
@@ -36,7 +36,7 @@ export default function AdminOrderDetailScreen() {
     const [rejectModalVisible, setRejectModalVisible] = useState(false);
     const [isRefunding, setIsRefunding] = useState(false);
 
-    const { order, isLoading, error, refetch: refetchOrder } = useOrder(id);
+    const { order, isLoading, error, refetch: refetchOrder } = useAdminOrder(id);
     const { refundOrder } = useAdminOrders();
     const { getPaymentProof, verifyPayment, rejectPayment, loading: paymentLoading, error: paymentError, } = useAdminPayments();
 
@@ -168,7 +168,11 @@ export default function AdminOrderDetailScreen() {
     };
 
     const handleOpenMap = () => {
-        // TODO: Open Google Maps / Apple Maps
+        if (order?.shipping_address) {
+            void openAddressInMaps(order.shipping_address);
+        } else {
+            Alert.alert('Address unavailable', 'A shipping address is not available for this order.');
+        }
     };
 
     if (isLoading) {

@@ -1,0 +1,25 @@
+{
+  "evidence_id": "EVID-010",
+  "captured_at_utc": "2026-11-06T14:58:02.838Z",
+  "repository_root": "C:\\VS PROJECT\\Jewelry-e-Commerce",
+  "branch": "main",
+  "head_commit": "ef873dd876186f231b567643ce402f0590d36433",
+  "target_migration_git_history": "",
+  "target_migration_git_history_finding": "No reachable commit output for exact path",
+  "restored_profile_migration": {
+    "path": "supabase/migrations/20260531052522_004_profile_rls_policies.sql",
+    "worktree_status": "?? supabase/migrations/20260531052522_004_profile_rls_policies.sql",
+    "sha256": "21AA1C92D622A4B63F8148B5827B66D0F955EC8F3CBB480F06279EC4DCEB5FAC",
+    "recovered_blob_at_eb2f1e1": "97225e0f846449f9ecb0cbe80eb72c3719dd28b9",
+    "current_worktree_blob": "97225e0f846449f9ecb0cbe80eb72c3719dd28b9",
+    "byte_identical_to_commit_object": true
+  },
+  "base_migration": {
+    "path": "supabase/migrations/20260531052520_002_production_schema_refinements.sql",
+    "sha256": "998636D8C310223F5751D2DE4D2BD5FFE9ED6C176E0A52A4B5179AFD30F54264",
+    "blob_at_eb2f1e1": "fe28b32ff9d8e250bff7858076f59ce5395869e9",
+    "blob_at_87ee522": "917f6ff17df7be8fdca660eb001089d88ea23a8b",
+    "diff_eb2f1e1_to_87ee522": "diff --git a/supabase/migrations/20260531052520_002_production_schema_refinements.sql b/supabase/migrations/20260531052520_002_production_schema_refinements.sql\nindex fe28b32..917f6ff 100644\n--- a/supabase/migrations/20260531052520_002_production_schema_refinements.sql\n+++ b/supabase/migrations/20260531052520_002_production_schema_refinements.sql\n@@ -147,5 +147,5 @@ CREATE TABLE orders (\n     CHECK (payment_status IN ('pending','paid','failed','refunded')),\n   order_status text DEFAULT 'pending'\n-    CHECK (order_status IN ('pending','confirmed','processing','shipped','delivered','cancelled')),\n+    CHECK (order_status IN ('pending','confirmed','processing','shipped','delivered','cancelled','refunded')),\n   tracking_number text,\n   notes text,"
+  },
+  "provenance_limit": "Local Git evidence covers available repository objects and refs only; it is not evidence that any SQL was executed."
+}

@@ -35,6 +35,7 @@ export default function RegisterScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmationSent, setConfirmationSent] = useState(false);
 
   useEffect(
     () => navigation.addListener('beforeRemove', () => setIsClosing(true)),
@@ -58,10 +59,16 @@ export default function RegisterScreen() {
     }
 
     setError(null);
+    setConfirmationSent(false);
     const result = await signUp(email, password, fullName, phone || undefined);
 
     if (result.error) {
       setError(result.error);
+      return;
+    }
+
+    if (result.requiresEmailConfirmation) {
+      setConfirmationSent(true);
       return;
     }
 
@@ -142,6 +149,13 @@ export default function RegisterScreen() {
                     {error && (
                       <View style={styles.errorBanner}>
                         <Text style={styles.errorText}>{error}</Text>
+                      </View>
+                    )}
+                    {confirmationSent && (
+                      <View style={styles.confirmationBanner}>
+                        <Text style={styles.confirmationText}>
+                          Check your email to confirm your account. Return to this app from the confirmation link to finish signing in.
+                        </Text>
                       </View>
                     )}
 
@@ -423,6 +437,18 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     fontFamily: 'Inter_500Medium',
     fontSize: 14,
     color: colors.status.error,
+  },
+  confirmationBanner: {
+    backgroundColor: 'rgba(76, 175, 80, 0.14)',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 20,
+  },
+  confirmationText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 14,
+    color: colors.text.primary,
+    lineHeight: 20,
   },
   inputGroup: {
     marginBottom: 18,

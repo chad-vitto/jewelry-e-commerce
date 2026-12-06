@@ -10,9 +10,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/hooks/useTheme';
 import type { AppColors } from '@/constants/themes';
 import { View, Text, StyleSheet, ScrollView, Pressable, Dimensions, FlatList, Alert, NativeScrollEvent, NativeSyntheticEvent, } from 'react-native';
-import { SectionSkeleton, GoldPurityBadge, StockBadge, ProductCarousel } from '@/components';
-import { ChevronLeft, Heart, ShoppingCart, Scale, MessageCircle } from 'lucide-react-native';
+import { SectionSkeleton, StockBadge, ProductCarousel } from '@/components';
+import { Heart, ShoppingCart, Scale, MessageCircle, Tag, Package2, Gem } from 'lucide-react-native';
 import ProductImagePreview from '@/components/ProductImagePreview';
+import BackButton from '@/components/navigation/BackButton';
 
 const { width, height } = Dimensions.get('window');
 const IMAGE_HEIGHT = height * 0.5;
@@ -146,9 +147,10 @@ export default function ProductDetailScreen() {
     <View style={styles.container}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable style={styles.headerButton} onPress={() => router.back()}>
-          <ChevronLeft size={24} color={colors.text.primary} />
-        </Pressable>
+        <BackButton
+          onPress={() => router.back()}
+          accessibilityLabel="Go back"
+        />
         <View style={styles.headerActions}>
 
           <Pressable style={styles.headerButton} onPress={handleWishlistToggle}>
@@ -227,7 +229,6 @@ export default function ProductDetailScreen() {
         {/* Product Info */}
         <View style={styles.content}>
           <View style={styles.categoryRow}>
-            <GoldPurityBadge purity={product.gold_purity} />
             <StockBadge quantity={product.stock_quantity} />
           </View>
 
@@ -235,13 +236,88 @@ export default function ProductDetailScreen() {
           <Text style={styles.price}>{formatCurrency(product.price_php)}</Text>
 
           {/* Specifications */}
-          <View style={styles.specsContainer}>
-            <View style={styles.specItem}>
-              <Scale size={16} color={colors.gold.DEFAULT} />
-              <Text style={styles.specLabel}>Weight</Text>
-              <Text style={styles.specValue}>{product.weight_grams}g</Text>
+          <View style={styles.specsSection}>
+            <Text style={styles.specsTitle}>At a Glance</Text>
+
+            <View style={styles.specsGrid}>
+
+              {/* Weight */}
+              <View style={styles.specCard}>
+                <Scale
+                  size={32}
+                  color={colors.gold.DEFAULT}
+                  strokeWidth={1.7}
+                />
+                <View style={styles.specCardInfo}>
+                  <Text style={styles.specLabel}>Weight</Text>
+                  <Text style={styles.specValue}>
+                    {product.weight_grams} g
+                  </Text>
+                </View>
+              </View>
+
+              {/* Gold Purity */}
+              <View style={styles.specCard}>
+                <Gem
+                  size={32}
+                  color={colors.gold.DEFAULT}
+                  strokeWidth={1.7}
+                />
+                <View style={styles.specCardInfo}>
+                  <Text style={styles.specLabel}>Gold Purity</Text>
+                  <Text style={styles.specValue}>
+                    {product.gold_purity}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Category */}
+              <View style={styles.specCard}>
+                <Tag
+                  size={32}
+                  color={colors.gold.DEFAULT}
+                  strokeWidth={1.7}
+                />
+                <View style={styles.specCardInfo}>
+                  <Text style={styles.specLabel}>Category</Text>
+                  <Text style={styles.specValue} numberOfLines={1}>
+                    {product.category.replace(/_/g, ' ')}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Stock */}
+              <View style={styles.specCard}>
+                <Package2
+                  size={32}
+                  color={colors.gold.DEFAULT}
+                  strokeWidth={1.7}
+                />
+                <View style={styles.specCardInfo}>
+                  <Text style={styles.specLabel}>Stock</Text>
+                  <Text
+                    style={[
+                      styles.specValue,
+                      product.stock_quantity > 0 &&
+                      product.stock_quantity <= 5 &&
+                      styles.specValueLowStock,
+                      product.stock_quantity === 0 &&
+                      styles.specValueOutOfStock,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {product.stock_quantity === 0
+                      ? 'Out of stock'
+                      : product.stock_quantity <= 5
+                        ? `${product.stock_quantity} left`
+                        : 'In stock'}
+                  </Text>
+                </View>
+              </View>
+
             </View>
           </View>
+
 
           {/* Available Sizes */}
           {product.available_sizes.length > 0 && (
@@ -371,7 +447,9 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(10, 10, 10, 0.6)',
+    backgroundColor: 'rgba(20, 18, 16, 0.92)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(201, 168, 76, 0.24)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -435,8 +513,14 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     padding: 20,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primary.toLowerCase() === '#0a0a0a'
+      ? '#141311'
+      : colors.primary,
     marginTop: -24,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.primary.toLowerCase() === '#0a0a0a'
+      ? '#302B25'
+      : 'transparent',
   },
   categoryRow: {
     flexDirection: 'row',
@@ -456,31 +540,80 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     color: colors.gold.DEFAULT,
     marginBottom: 20,
   },
-  specsContainer: {
-    flexDirection: 'row',
-    gap: 24,
-    marginBottom: 20,
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.DEFAULT,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.DEFAULT,
+
+  specsSection: {
+    marginBottom: 24,
   },
-  specItem: {
+  specsTitle: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 17,
+    color: colors.text.primary,
+    marginBottom: 12,
+  },
+  specsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  specCard: {
+    width: '48%',
+    flexGrow: 1,
+    flexBasis: '45%',
+    minWidth: 0,
+    minHeight: 86,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor:
+      colors.primary.toLowerCase() === '#0a0a0a'
+        ? '#191816'
+        : colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor:
+      colors.primary.toLowerCase() === '#0a0a0a'
+        ? 'rgba(201, 168, 76, 0.42)'
+        : '#E5D3AC',
+    shadowColor: '#C9A84C',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity:
+      colors.primary.toLowerCase() === '#0a0a0a' ? 0.22 : 0.08,
+    shadowRadius: 7,
+    elevation: 2,
+  },
+  specCardInfo: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  specLabel: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13,
+    color: colors.text.secondary,
+  },
+  specValue: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 21,
+    color: colors.text.primary,
+  },
+  specValueLowStock: {
+    color: colors.gold.DEFAULT,
+  },
+  specValueOutOfStock: {
+    color: colors.status.error,
+  },
+
+  specCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  specLabel: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 14,
-    color: colors.text.muted,
+  specBadgeValue: {
+    alignItems: 'flex-start',
   },
-  specValue: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 16,
-    color: colors.text.primary,
-  },
+
   sizesContainer: {
     marginBottom: 20,
   },
@@ -496,12 +629,20 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     flexWrap: 'wrap',
   },
   sizeChip: {
+    minWidth: 44,
+    minHeight: 40,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 8,
-    backgroundColor: colors.surface,
+    borderRadius: 10,
+    backgroundColor: colors.primary.toLowerCase() === '#0a0a0a'
+      ? '#1C1A18'
+      : colors.surface,
     borderWidth: 1,
-    borderColor: colors.border.DEFAULT,
+    borderColor: colors.primary.toLowerCase() === '#0a0a0a'
+      ? '#3A3328'
+      : colors.border.DEFAULT,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sizeText: {
     fontFamily: 'Inter_500Medium',
@@ -512,11 +653,11 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     backgroundColor: colors.gold.DEFAULT,
     borderColor: colors.gold.DEFAULT,
   },
-
   sizeTextSelected: {
     color: colors.primary,
     fontFamily: 'Inter_600SemiBold',
   },
+
   descriptionContainer: {
     marginBottom: 24,
   },

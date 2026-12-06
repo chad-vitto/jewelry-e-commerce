@@ -1,3 +1,4 @@
+
 import { ChevronLeft } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
@@ -14,7 +15,7 @@ export default function BackButton({
   disabled = false,
 }: BackButtonProps) {
   const { colors } = useTheme();
-  const isDark = colors.primary === '#0A0A0A';
+  const isDark = colors.primary.toLowerCase() === '#0a0a0a';
 
   return (
     <Pressable
@@ -22,6 +23,7 @@ export default function BackButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      hitSlop={8}
       style={[
         styles.button,
         { shadowOpacity: isDark ? 0.2 : 0.12 },
@@ -32,18 +34,17 @@ export default function BackButton({
         style={[
           styles.buttonGlass,
           {
-            backgroundColor: isDark
-              ? 'rgba(255,255,255,0.08)'
-              : 'rgba(255,252,246,0.32)',
-            borderColor: isDark
-              ? 'rgba(255,255,255,0.18)'
-              : 'rgba(255,255,255,0.68)',
+            backgroundColor: isDark ? '#141210' : '#FFFCF7',
+            borderColor: isDark ? '#30271A' : '#E5D3AC',
+            borderWidth: StyleSheet.hairlineWidth,
           },
         ]}
+        pointerEvents="none"
       >
         <ChevronLeft
-          size={21}
-          color={isDark ? '#F6EAC5' : '#493715'}
+          size={22}
+          color={isDark ? '#F5EBD7' : '#4A3820'}
+          strokeWidth={2}
         />
       </View>
     </Pressable>
@@ -57,10 +58,6 @@ const styles = StyleSheet.create({
     borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowRadius: 7,
-    elevation: 4,
   },
   buttonDisabled: {
     opacity: 0.5,
@@ -69,9 +66,8 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });

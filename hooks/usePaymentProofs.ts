@@ -131,17 +131,13 @@ export function usePaymentProofs() {
   // Update after rejection
   const updateAfterRejection = useCallback(
     async (id: string, rejectionReason: string) => {
-      const { data, error } = await supabase
-        .from('payment_proofs')
-        .update({
-          status: PaymentProofStatus.Rejected,
-          rejection_reason: rejectionReason,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', id)
-        .select()
-        .single();
+      const { data, error } = await supabase.rpc('reject_payment_proof', {
+        p_proof_id: id,
+        p_reason: rejectionReason.trim(),
+      });
+
       if (error) throw error;
+      if (!data) throw new Error('Payment rejection returned no data');
       return data as PaymentProof;
     },
     []

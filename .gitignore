@@ -33,3 +33,7 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+# Local Expo development logs
+.expo-server-error.log
+.expo-server.log

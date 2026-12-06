@@ -1,0 +1,32 @@
+{
+  "evidence_id": "EVID-013",
+  "captured_at_utc": "2026-11-06T14:58:51.814Z",
+  "execution_evidence": {
+    "known": "The remote migration ledger row is registered and stores four statements; the current catalog matches the expected final effects.",
+    "user_report": "The user previously reported SQL might have been run manually in Supabase Dashboard; this is a user-provided possibility, not a confirmed event.",
+    "unproven": "No authoritative execution event, actor, execution timestamp, or causal attribution was available in the evidence reviewed."
+  },
+  "sources": [
+    {
+      "investigation": "No new dashboard access attempted.",
+      "source": "Supabase Dashboard migration/deployment logs, SQL Editor history, project audit events",
+      "availability": "Not exposed through the tools used for this phase; Phase 4.5 likewise reported the interfaces unavailable."
+    },
+    {
+      "investigation": "Prior investigation only; not re-run.",
+      "source": "GitHub Actions/deployment artifacts",
+      "availability": "Phase 4.5 reported no visible repo workflows/runs; no new external CI provider check in this phase."
+    },
+    {
+      "investigation": "Not re-run.",
+      "source": "Backup/PITR metadata",
+      "availability": "Not accessible in this environment per prior report."
+    },
+    {
+      "investigation": "No local CLI trace re-scan in this phase.",
+      "source": "Supabase CLI trace",
+      "availability": "Prior trace only established migration-list success; no apply receipt."
+    }
+  ],
+  "limitations": "Unavailable is not equivalent to searched-and-not-found; all execution attribution remains D/unverified."
+}

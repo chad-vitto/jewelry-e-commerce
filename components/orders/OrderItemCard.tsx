@@ -1,7 +1,7 @@
 import { formatCurrency } from '@/constants';
 import { useTheme } from '@/hooks/useTheme';
 import type { AppColors } from '@/constants/themes';
-import { Crown, Scale } from 'lucide-react-native';
+import { Crown, Ruler, Scale } from 'lucide-react-native';
 import { CustomerOrderItem } from '@/types';
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
@@ -14,9 +14,13 @@ export function OrderItemCard({ item }: OrderItemCardProps) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const imageUri =
+    item.product_image_url ??
     item.products?.product_images?.[0]?.image_url ??
     'https://images.pexels.com/photos/269228/pexels-photo-269228.jpeg';
 
+  const goldPurity = item.gold_purity ?? item.products?.gold_purity;
+  const weightGrams = item.weight_grams ?? item.products?.weight_grams;
+  const description = item.product_description ?? item.products?.description;
   const unitPrice = item.price_php;
   const subtotal = unitPrice * item.quantity;
 
@@ -41,33 +45,34 @@ export function OrderItemCard({ item }: OrderItemCardProps) {
               </Text>
 
               <View style={styles.specRow}>
-                {!!item.products?.gold_purity && (
+                {!!goldPurity && (
                   <View style={styles.specItem}>
-                    <Crown
-                      size={13}
-                      color={colors.gold.DEFAULT}
-                    />
-                    <Text style={styles.specText}>
-                      {item.products.gold_purity}
-                    </Text>
+                    <Crown size={13} color={colors.gold.DEFAULT} />
+                    <Text style={styles.specText}>{goldPurity}</Text>
                   </View>
                 )}
 
-                {!!item.products?.gold_purity &&
-                  !!item.products?.weight_grams && (
-                    <View style={styles.specDivider} />
-                  )}
+                {!!goldPurity && !!weightGrams && (
+                  <View style={styles.specDivider} />
+                )}
 
-                {!!item.products?.weight_grams && (
+                {!!weightGrams && (
                   <View style={styles.specItem}>
-                    <Scale
-                      size={13}
-                      color={colors.gold.DEFAULT}
-                    />
-                    <Text style={styles.specText}>
-                      {item.products.weight_grams} g
-                    </Text>
+                    <Scale size={13} color={colors.gold.DEFAULT} />
+                    <Text style={styles.specText}>{weightGrams} g</Text>
                   </View>
+                )}
+
+                {!!item.size && (
+                  <>
+                    {(!!goldPurity || !!weightGrams) && (
+                      <View style={styles.specDivider} />
+                    )}
+                    <View style={styles.specItem}>
+                      <Ruler size={13} color={colors.gold.DEFAULT} />
+                      <Text style={styles.specText}>Size {item.size}</Text>
+                    </View>
+                  </>
                 )}
               </View>
             </View>
@@ -79,12 +84,9 @@ export function OrderItemCard({ item }: OrderItemCardProps) {
             </View>
           </View>
 
-          {!!item.products?.description && (
-            <Text
-              numberOfLines={3}
-              style={styles.description}
-            >
-              {item.products.description}
+          {!!description && (
+            <Text numberOfLines={3} style={styles.description}>
+              {description}
             </Text>
           )}
         </View>
@@ -156,8 +158,7 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
 
   productInfo: {
     flex: 1,
-    justifyContent: 'space-between',
-    minHeight: 96,
+    justifyContent: 'flex-start',
   },
 
   topRow: {
