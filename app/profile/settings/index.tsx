@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import { SettingsSection } from '@/components/settings/SettingsSection';
 import { SettingsItem } from '@/components/settings/SettingsItem';
-import { Bell, Moon, Lock, FileText, Info, ChevronLeft, Languages, ShieldCheck, CircleHelp, } from 'lucide-react-native';
+import { Bell, Moon, Lock, FileText, Info, ChevronLeft, Languages, ShieldCheck, CircleHelp, RotateCcw, } from 'lucide-react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { useThemeStore } from '@/store/themeStore';
 import type { ThemeMode } from '@/store/themeStore';
@@ -119,6 +119,17 @@ export default function SettingsScreen() {
                         subtitle={t.settings.termsSubtitle}
                         showDivider={false}
                         onPress={() => router.push('/profile/settings/terms')}
+                    />
+                </SettingsSection>
+
+                {/* Developer Tools */}
+                <SettingsSection title="Developer Tools">
+                    <SettingsItem
+                        icon={<RotateCcw size={20} color={colors.gold.DEFAULT} />}
+                        title="Reset Test Data"
+                        subtitle="Clear test transactions and reset your testing environment."
+                        showDivider={false}
+                        onPress={() => router.push('/profile/settings/reset-test-data')}
                     />
                 </SettingsSection>
 

@@ -13,6 +13,7 @@
     "test:admin-order-navigation": "node --test scripts/admin-order-navigation.test.mjs",
     "test:supabase-workflow": "node --test scripts/supabase-workflow.test.mjs",
     "test:auth-notifications": "node --test scripts/auth-callback.test.mjs scripts/notification-icons.test.mjs",
+    "test:reset-test-data": "node --test scripts/reset-test-data.test.mjs",
     "supabase:status": "node scripts/supabase-workflow.mjs status",
     "supabase:push": "node scripts/supabase-workflow.mjs push",
     "supabase:repair-guide": "node scripts/supabase-workflow.mjs repair-guide",

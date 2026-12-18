@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, Pressable, Alert, ActivityIndicator } from 'react-native';
 import { useRouter, Stack } from 'expo-router';
 import { useAuthStore } from '@/store';
 import { useAdminOrders, useAdminProducts, useAdminInquiries } from '@/hooks';
@@ -9,6 +9,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { AppColors } from '@/constants/themes';
 import { PackageOpen, ShoppingBag, AlertCircle, Inbox, TrendingUp, ChevronRight, Settings, Users, Tag, } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { supabase } from '@/lib/supabase';
 
 export default function AdminDashboardScreen() {
   const { colors } = useTheme();
@@ -19,6 +20,7 @@ export default function AdminDashboardScreen() {
   const { orders, fetchOrders } = useAdminOrders();
   const { products, fetchProducts } = useAdminProducts();
   const { inquiries, fetchInquiries } = useAdminInquiries();
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   useEffect(() => {
     fetchOrders();
@@ -36,6 +38,51 @@ export default function AdminDashboardScreen() {
 
   const recentOrders = orders.slice(0, 5);
   const recentInquiries = inquiries.slice(0, 5);
+
+  const handleResetPreview = async () => {
+    try {
+      setPreviewLoading(true);
+
+      const { data, error } = await supabase.functions.invoke(
+        'reset-test-data',
+        {
+          body: { operation: 'preview' },
+        }
+      );
+
+      if (error) throw error;
+
+      console.log('RESET PREVIEW:', JSON.stringify(data, null, 2));
+
+      Alert.alert(
+        'Reset Preview',
+        JSON.stringify(data?.preview, null, 2),
+      );
+    } catch (error) {
+      console.error('Reset preview failed:', error);
+
+      const context = (error as { context?: Response })?.context;
+
+      if (context) {
+        const responseBody = await context.clone().text();
+
+        console.log('HTTP STATUS:', context.status);
+        console.log('EDGE FUNCTION ERROR BODY:', responseBody);
+
+        Alert.alert(
+          'Preview Failed',
+          `HTTP ${context.status}\n${responseBody}`
+        );
+      } else {
+        Alert.alert(
+          'Preview Failed',
+          error instanceof Error ? error.message : 'Unknown error'
+        );
+      }
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -193,6 +240,31 @@ export default function AdminDashboardScreen() {
             </View>
           ))}
         </View>
+
+        {/* Temporary Developer Tool */}
+        {user?.role === 'admin' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Developer Tools</Text>
+
+            <Pressable
+              style={styles.actionCard}
+              onPress={handleResetPreview}
+              disabled={previewLoading}
+            >
+              {previewLoading ? (
+                <ActivityIndicator color={colors.gold.DEFAULT} />
+              ) : (
+                <Settings size={24} color={colors.gold.DEFAULT} />
+              )}
+
+              <Text style={styles.actionText}>
+                {previewLoading ? 'Checking...' : 'Preview Test Data Reset'}
+              </Text>
+
+              <ChevronRight size={20} color={colors.text.muted} />
+            </Pressable>
+          </View>
+        )}
 
         <View style={{ height: 100 }} />
       </ScrollView>
