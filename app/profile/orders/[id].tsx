@@ -23,6 +23,7 @@ import { Alert, Text, ScrollView, StyleSheet, TouchableOpacity, View, Pressable 
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '@/lib/supabase';
 import { openAddressInMaps } from '@/utils/openAddressInMaps';
+import { sendOrderLifecyclePush } from '@/services/orderNotificationService';
 
 
 export default function OrderDetailScreen() {
@@ -157,6 +158,9 @@ export default function OrderDetailScreen() {
       if (cancelError) {
         throw cancelError;
       }
+
+      // Send Order Cancelled push notification
+      await sendOrderLifecyclePush(order.id, 'order_cancelled');
 
       await refetch();
     } catch (err) {

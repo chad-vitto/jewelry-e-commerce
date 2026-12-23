@@ -20,6 +20,8 @@ interface PushNotificationRequest {
 }
 
 type OrderLifecycleEvent =
+  | 'order_placed'
+  | 'order_cancelled'
   | 'payment_verified'
   | 'fulfillment_started'
   | 'order_shipped'
@@ -41,6 +43,8 @@ type NotificationType =
   | 'new_arrivals';
 
 const lifecycleEvents: Record<OrderLifecycleEvent, { title: string; body: string }> = {
+  order_placed: { title: 'Order Placed', body: "We've received your order! Thank you for shopping with Reloved Gold." },
+  order_cancelled: { title: 'Order Cancelled', body: 'Your order has been cancelled successfully.' },
   payment_verified: { title: 'Payment Verified', body: 'Your payment has been verified. Your order is confirmed.' },
   fulfillment_started: { title: 'Order Update ✨', body: 'Your order is now being processed.' },
   order_shipped: { title: 'Order Shipped', body: 'Your order has been shipped. Your tracking information is available.' },
@@ -82,10 +86,10 @@ async function json(url: string, key: string, init: RequestInit = {}) {
 }
 
 async function claim(supabaseUrl: string, key: string, eventKey: string) {
-  return await json(`${supabaseUrl}/rest/v1/rpc/claim_notification_push`, key, {
+  return (await json(`${supabaseUrl}/rest/v1/rpc/claim_notification_push`, key, {
     method: 'POST',
     body: JSON.stringify({ p_event_key: eventKey }),
-  }) === true;
+  })) === true;
 }
 
 async function pushDeliveryStatus(
@@ -368,14 +372,15 @@ export default {
       // Catalog and lifecycle events use the durable claim path. The legacy
       // direct-send contract below remains unchanged for existing clients.
       if (payload.notification_source || payload.event_type) {
-        if (!isAdmin) {
-          return Response.json(
-            { success: false, error: 'Only admins can dispatch notifications.' },
-            { status: 403 },
-          );
-        }
-
+        // Catalog notifications remain admin-only.
         if (payload.notification_source) {
+          if (!isAdmin) {
+            return Response.json(
+              { success: false, error: 'Only admins can dispatch catalog notifications.' },
+              { status: 403 },
+            );
+          }
+
           if (
             !payload.source_id ||
             !uuidPattern.test(payload.source_id) ||
@@ -409,6 +414,37 @@ export default {
           );
         }
 
+        const customerLifecycleEvents: Partial<Record<OrderLifecycleEvent, 'pending' | 'cancelled'>> = {
+          order_placed: 'pending',
+          order_cancelled: 'cancelled',
+        };
+
+        // Customers may dispatch only their own Order Placed or Order
+        // Cancelled event, and only while the order is in the expected state.
+        // All existing payment/fulfillment lifecycle events remain admin-only.
+        if (!isAdmin) {
+          const requiredStatus = customerLifecycleEvents[payload.event_type];
+          if (!requiredStatus) {
+            return Response.json(
+              { success: false, error: 'Only admins can dispatch this order lifecycle event.' },
+              { status: 403 },
+            );
+          }
+
+          const orderUrl = new URL(`${supabaseUrl}/rest/v1/orders`);
+          orderUrl.searchParams.set('select', 'customer_id,order_status');
+          orderUrl.searchParams.set('id', `eq.${payload.order_id}`);
+          orderUrl.searchParams.set('limit', '1');
+          const order = (await json(orderUrl.toString(), secretKey))[0];
+
+          if (!order || order.customer_id !== user.id || order.order_status !== requiredStatus) {
+            return Response.json(
+              { success: false, error: 'You are not authorized to dispatch this event for this order.' },
+              { status: 403 },
+            );
+          }
+        }
+
         const eventKey = `order:${payload.order_id}:${payload.event_type}`;
         const eventUrl = new URL(`${supabaseUrl}/rest/v1/notifications`);
         eventUrl.searchParams.set('select', 'event_key,user_id,event_type,order_id');
@@ -422,6 +458,15 @@ export default {
           return Response.json(
             { success: false, error: 'The order lifecycle event does not exist.' },
             { status: 404 },
+          );
+        }
+
+        // Defense in depth: the notification recipient must also be the
+        // authenticated customer for customer-initiated lifecycle events.
+        if (!isAdmin && event.user_id !== user.id) {
+          return Response.json(
+            { success: false, error: 'You are not authorized to dispatch this notification.' },
+            { status: 403 },
           );
         }
 

@@ -1,6 +1,8 @@
 import { supabase } from '@/lib/supabase';
 
 export type OrderLifecycleEvent =
+  | 'order_placed'
+  | 'order_cancelled'
   | 'payment_verified'
   | 'fulfillment_started'
   | 'order_shipped'
@@ -22,14 +24,20 @@ export async function sendOrderLifecyclePush(
     );
 
     if (error) {
-      console.warn('Failed to send order update notification:', error);
+      console.warn(
+        `[Order Notification] Failed (${eventType}):`,
+        error.message,
+      );
     } else if (data?.success === false && data?.skipped !== true) {
       console.warn(
-        'Order update notification was not accepted:',
+        `[Order Notification] Not accepted (${eventType}):`,
         data?.error ?? 'Unknown notification error',
       );
     }
   } catch (error) {
-    console.warn('Failed to send order update notification:', error);
+    console.warn(
+      `[Order Notification] Unexpected error (${eventType}):`,
+      error,
+    );
   }
 }

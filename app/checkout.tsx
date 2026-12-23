@@ -16,6 +16,7 @@ import { CheckoutOrderCard } from '@/components/orders/CheckoutOrderCard';
 import { CheckoutSummaryCard } from '@/components/orders/CheckoutSummaryCard';
 import { AddressForm } from '@/components/address/AddressForm';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { sendOrderLifecyclePush } from '@/services/orderNotificationService';
 
 type CheckoutStep = 'address' | 'payment' | 'review' | 'confirmation';
 
@@ -165,6 +166,8 @@ export default function CheckoutScreen() {
         );
         return;
       }
+      // Send Order Placed push notification
+      await sendOrderLifecyclePush(orderId, 'order_placed');
 
       setOrderPlaced(order as Order);
 
